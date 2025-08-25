@@ -37,7 +37,7 @@ targetScope = 'resourceGroup'
 //////////////////////////////////////////////////////////////////////////
 
 // Important notes about parameters:
-// 1) Before running azd provision, set parameter values using main.parameters.json or 
+// 1) Before running azd provision, set parameter values using main.parameters.json or
 // the command line: azd env set ENV_VARIABLE_NAME value, for parameters configured to allow substitution.
 //
 // 2) You can identify these substitutable parameters in main.parameters.json by this format:
@@ -416,7 +416,7 @@ var _containerAppsKeyVaultKeysTemp =  [
 var _containerAppsKeyVaultKeys = _useCAppAPIKey ? _containerAppsKeyVaultKeysTemp : []
 
 // ----------------------------------------------------------------------
-// // Feature-flagging vars 
+// // Feature-flagging vars
 // ----------------------------------------------------------------------
 var _useUAI         = empty(string(useUAI)) ? false : bool(useUAI)
 var _useCAppAPIKey  = empty(string(useCAppAPIKey))? false : bool(useCAppAPIKey)
@@ -599,7 +599,7 @@ module testVm 'br/public:avm/res/compute/virtual-machine:0.15.0' = if (deployVM 
       managedDisk: {
         storageAccountType: 'Standard_LRS'
       }
-      
+
     }
     osType: 'Windows'
     zone: 0
@@ -677,7 +677,7 @@ module assignContainerAppsTestVm 'modules/security/resource-role-assignment.bice
         resourceId: ''
         principalType: 'ServicePrincipal'
       }
-      
+
     ]
   }
 }
@@ -699,7 +699,7 @@ module assignManagedIdentityOperatorTestVm 'modules/security/resource-role-assig
         resourceId: ''
         principalType: 'ServicePrincipal'
       }
-      
+
     ]
   }
 }
@@ -947,7 +947,7 @@ resource cse 'Microsoft.Compute/virtualMachines/extensions@2024-11-01' = if (dep
       commandToExecute: 'powershell.exe -ExecutionPolicy Unrestricted -File install.ps1 -release ${_manifest.release} -UseUAI ${_useUAI} -ResourceToken ${resourceToken} -AzureTenantId ${subscription().tenantId} -AzureLocation ${location} -AzureSubscriptionId ${subscription().subscriptionId} -AzureResourceGroupName ${resourceGroup().name} -AzdEnvName ${environmentName}'
     }
     protectedSettings: {
-      
+
     }
   }
   dependsOn: [
@@ -2135,9 +2135,9 @@ module containerApps 'br/public:avm/res/app/container-app:0.17.0' = [
       })
     }
     dependsOn: [
-      containerEnv!                   
-      privateDnsZoneContainerApps    
-      privateEndpointContainerAppsEnv  
+      containerEnv!
+      privateDnsZoneContainerApps
+      privateEndpointContainerAppsEnv
     ]
   }
 ]
@@ -2287,7 +2287,7 @@ module searchService 'br/public:avm/res/search/search-service:0.10.0' = if (depl
     tags: _tags
 
     // SKU & capacity
-    sku: 'standard'
+    sku: 'basic'  // PTS original: standard
     replicaCount: 1
     semanticSearch: 'disabled'
 
@@ -2431,7 +2431,7 @@ module assignStorageContainersAiFoundryProject 'modules/standard-setup/blob-stor
     workspaceId: aiFoundryFormatProjectWorkspaceId.outputs.projectWorkspaceIdGuid
   }
   dependsOn: [
-    
+
   ]
 }
 
@@ -3045,7 +3045,7 @@ module appConfig 'br/public:avm/res/app-configuration/configuration-store:0.6.3'
   params: {
     name: appConfigName
     location: location
-    sku: 'Standard'
+    sku: 'Developer'   // PTS original: 'Standard' may need to change the version to 0.9.1, https://azure.github.io/Azure-Verified-Modules/indexes/bicep/bicep-resource-modules/
     managedIdentities: {
       systemAssigned: true
     }
@@ -3113,8 +3113,8 @@ var _storageContainerNamesSettings = [
 ]
 
 var outputModelDeploymentSettings = [
-  for modelDeployment in modelDeploymentList: { 
-    canonical_name: modelDeployment.canonical_name 
+  for modelDeployment in modelDeploymentList: {
+    canonical_name: modelDeployment.canonical_name
     capacity: modelDeployment.capacity
     model : modelDeployment.model
     modelFormat: modelDeployment.modelFormat
@@ -3131,7 +3131,7 @@ module appConfigKeyVaultPopulate 'modules/app-configuration/app-configuration.bi
   params: {
     #disable-next-line BCP318
     storeName: appConfig.outputs.name
-    keyValues:  [ 
+    keyValues:  [
       for app in containerAppsList: {
             name: '${app.canonical_name}_APIKEY'
             #disable-next-line BCP318
@@ -3196,7 +3196,7 @@ module appConfigPopulate 'modules/app-configuration/app-configuration.bicep' = i
       { name: 'SEARCH_SERVICE_UAI_RESOURCE_ID', value: (_useUAI) ? searchServiceUAI.outputs.resourceId : '', label: 'gpt-rag', contentType: 'text/plain' }
       #disable-next-line BCP318
       { name: 'SEARCH_SERVICE_RESOURCE_ID', value: searchService.outputs.resourceId, label: 'gpt-rag', contentType: 'text/plain' }
-      
+
       // ── Resource Names ───────────────────────────────────────────────────
       { name: 'AI_FOUNDRY_ACCOUNT_NAME', value: aiFoundryAccountName, label: 'gpt-rag', contentType: 'text/plain' }
       { name: 'AI_FOUNDRY_PROJECT_NAME', value: aiFoundryProjectName, label: 'gpt-rag', contentType: 'text/plain' }
@@ -3262,9 +3262,9 @@ module appConfigPopulate 'modules/app-configuration/app-configuration.bicep' = i
       { name: 'CONTAINER_APPS', value: string(containerAppsSettings.outputs.containerAppsList), label: 'gpt-rag', contentType: 'application/json' }
       { name: 'MODEL_DEPLOYMENTS', value: string(outputModelDeploymentSettings), label: 'gpt-rag', contentType: 'application/json' }
 
-      // ── Service-specific (gpt-rag-ingestion) settings. 
+      // ── Service-specific (gpt-rag-ingestion) settings.
       //    In future releases, these should be removed here and defined with default values directly in the ingestion service. ─────────────
-      { name: 'CRON_RUN_BLOB_PURGE', value: '0 * * * *', label: 'gpt-rag-ingestion', contentType: 'text/plain' }      
+      { name: 'CRON_RUN_BLOB_PURGE', value: '0 * * * *', label: 'gpt-rag-ingestion', contentType: 'text/plain' }
       { name: 'CRON_RUN_BLOB_INDEX', value: '10 * * * *', label: 'gpt-rag-ingestion', contentType: 'text/plain' }
 
     ]

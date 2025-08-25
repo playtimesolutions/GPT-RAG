@@ -48,13 +48,13 @@ resource cosmosDB 'Microsoft.DocumentDB/databaseAccounts@2024-11-15' = if(!cosmo
   name: cosmosDBName
   location: cosmosDbRegion
   identity: union(
-    { 
-      type: (useUAI) ? 'UserAssigned' : 'SystemAssigned' 
+    {
+      type: (useUAI) ? 'UserAssigned' : 'SystemAssigned'
     },
-    useUAI ? { 
-      userAssignedIdentities: { '${cosmosIdentityId}': {} } 
+    useUAI ? {
+      userAssignedIdentities: { '${cosmosIdentityId}': {} }
     } : {}
-  )  
+  )
   kind: 'GlobalDocumentDB'
   properties: {
     consistencyPolicy: {
@@ -118,7 +118,7 @@ resource aiSearch 'Microsoft.Search/searchServices@2024-06-01-preview' = if(!aiS
     semanticSearch: 'disabled'
   }
   sku: {
-    name: 'standard'
+    name: 'basic'  // PTS original: standard
   }
 }
 
