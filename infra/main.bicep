@@ -3047,7 +3047,7 @@ module appConfig 'br/public:avm/res/app-configuration/configuration-store:0.6.3'
     location: location
     sku: 'Developer'   // PTS original: 'Standard' may need to change the version to 0.9.1, https://azure.github.io/Azure-Verified-Modules/indexes/bicep/bicep-resource-modules/
     managedIdentities: {
-      systemAssigned: true
+      systemAssignedz true
     }
     roleAssignments: [
       {
